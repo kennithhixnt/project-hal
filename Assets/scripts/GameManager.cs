@@ -10,10 +10,6 @@ public enum BuildMode
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance;
-    
-    [Header("Hype Generation")]
-    public float hypeTickRate = 2f;
-    private float hypeTimer = 0f;
 
     [Header("Resources")]
     public int money = 1000;
@@ -25,32 +21,33 @@ public class GameManager : MonoBehaviour
     [Header("Game State")]
     public bool isGameOver = false;
 
+    [Header("Hype Settings")]
+    public float hypeTickRate = 3f;
+    public float hypeMultiplier = 1f;
+    private float hypeTimer = 0f;
+
     void Awake()
     {
-        // Singleton setup
         if (Instance == null)
-        {
             Instance = this;
-        }
         else
-        {
             Destroy(gameObject);
-        }
     }
 
     void Update()
     {
-	    HandleHypeGeneration();
-	    
-        // Check game over condition
-        if (!isGameOver && GridManager.Instance != null && GridManager.Instance.IsFull())
+        if (isGameOver) return;
+
+        HandleHypeGeneration();
+
+        if (GridManager.Instance != null && GridManager.Instance.IsFull())
         {
             GameOver();
         }
     }
 
     // =========================
-    //  MONEY SYSTEM
+    // MONEY
     // =========================
 
     public bool SpendMoney(int amount)
@@ -61,22 +58,27 @@ public class GameManager : MonoBehaviour
             return true;
         }
 
-        Debug.Log("Not enough money!");
         return false;
     }
 
     public void AddMoney(int amount)
     {
         money += amount;
+
+        if (money < 0)
+            money = 0;
     }
 
     // =========================
-    //  HYPE SYSTEM
+    // HYPE
     // =========================
 
     public void AddHype(int amount)
     {
         hype += amount;
+
+        if (hype < 0)
+            hype = 0;
     }
 
     public bool SpendHype(int amount)
@@ -87,47 +89,79 @@ public class GameManager : MonoBehaviour
             return true;
         }
 
-        Debug.Log("Not enough hype!");
         return false;
-    }
-    
-    void HandleHypeGeneration()
-    {
-	    hypeTimer += Time.deltaTime;
-
-	    if (hypeTimer >= hypeTickRate)
-	    {
-		    GenerateHypeFromDataCenters();
-		    hypeTimer = 0f;
-	    }
-    }
-    void GenerateHypeFromDataCenters()
-    {
-	    int dataCenters = GridManager.Instance.dataCenterCount;
-
-	    if (dataCenters <= 0) return;
-
-	    int hypeGain = Mathf.FloorToInt(Mathf.Pow(dataCenters, 1.2f));
-
-	    AddHype(hypeGain);
-
-	    Debug.Log("Generated Hype: " + hypeGain);
     }
 
     // =========================
-    //  BUILD MODE SYSTEM
+    // HYPE LOOP
+    // =========================
+
+    void HandleHypeGeneration()
+    {
+        hypeTimer += Time.deltaTime;
+
+        if (hypeTimer >= hypeTickRate)
+        {
+            ProcessHypeTick();
+            hypeTimer = 0f;
+        }
+    }
+
+    void ProcessHypeTick()
+    {
+        if (GridManager.Instance == null) return;
+        if (PowerManager.Instance == null) return;
+
+        int dataCenters = GridManager.Instance.dataCenterCount;
+
+        if (dataCenters <= 0) return;
+
+        bool hasEnoughPower =
+            PowerManager.Instance.usedPower <= PowerManager.Instance.totalPower;
+
+        // =========================
+        // ENOUGH POWER = GAIN HYPE
+        // =========================
+        if (hasEnoughPower)
+        {
+	        int hypeGain = Mathf.Max(1, Mathf.RoundToInt(dataCenters * 0.1f * hypeMultiplier));
+
+            AddHype(hypeGain);
+
+            Debug.Log("Hype gained: +" + hypeGain);
+        }
+        // =========================
+        // NOT ENOUGH POWER = LOSE MONEY ONLY
+        // =========================
+        else
+        {
+            int moneyLoss = Mathf.Max(10, dataCenters * 5);
+            AddMoney(-moneyLoss);
+
+            Debug.Log("Power shortage! Losing money.");
+
+            NewsTicker ticker = FindObjectOfType<NewsTicker>();
+            if (ticker != null)
+            {
+                ticker.AddNews(
+                    "Power shortages hit AI infrastructure. Operating costs surge."
+                );
+            }
+        }
+    }
+
+    // =========================
+    // BUILD MODE
     // =========================
 
     public void SelectDataCenter()
     {
         currentMode = BuildMode.DataCenter;
-        Debug.Log("Build Mode: Data Center");
     }
 
     public void SelectPowerPlant()
     {
         currentMode = BuildMode.PowerPlant;
-        Debug.Log("Build Mode: Power Plant");
     }
 
     public void ClearBuildMode()
@@ -136,7 +170,7 @@ public class GameManager : MonoBehaviour
     }
 
     // =========================
-    //  GAME STATE
+    // GAME OVER
     // =========================
 
     void GameOver()
@@ -144,11 +178,8 @@ public class GameManager : MonoBehaviour
         isGameOver = true;
         currentMode = BuildMode.None;
 
-        Debug.Log("GAME OVER: No space left!");
+        Debug.Log("GAME OVER - No more room to build!");
 
         Time.timeScale = 0f;
-
-        // Optional: trigger UI screen here
-        // FindObjectOfType<UIManager>().ShowGameOver();
     }
 }

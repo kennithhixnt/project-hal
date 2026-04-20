@@ -9,45 +9,60 @@ public class InvestorManager : MonoBehaviour
 		Instance = this;
 	}
 
-	// BASIC PROMISE
+	// =========================
+	// SMALL PROMISE
+	// =========================
 	public void MakeSmallPromise()
 	{
-		int hypeCost = 5;
-		int moneyGain = 300;
+		int baseMoney = 300;
 
-		if (GameManager.Instance.SpendHype(hypeCost))
-		{
-			GameManager.Instance.AddMoney(moneyGain);
+		int hype = GameManager.Instance.hype;
+		int bonus = Mathf.RoundToInt(hype * 2f);
 
-			FindObjectOfType<NewsTicker>().AddNews("AI promises breakthrough in disease research.");
-		}
+		int moneyGain = baseMoney + bonus;
+
+		GameManager.Instance.AddMoney(moneyGain);
+
+		FindObjectOfType<NewsTicker>().AddNews(
+			"AI promises breakthrough in disease research."
+		);
 	}
 
-	// MID PROMISE
+	// =========================
+	// MEDIUM PROMISE
+	// =========================
 	public void MakeMediumPromise()
 	{
-		int hypeCost = 10;
-		int moneyGain = 800;
+		int baseMoney = 800;
 
-		if (GameManager.Instance.SpendHype(hypeCost))
-		{
-			GameManager.Instance.AddMoney(moneyGain);
+		int hype = GameManager.Instance.hype;
+		int bonus = Mathf.RoundToInt(hype * 4f);
 
-			FindObjectOfType<NewsTicker>().AddNews("AI expected to revolutionize industries.");
-		}
+		int moneyGain = baseMoney + bonus;
+
+		GameManager.Instance.AddMoney(moneyGain);
+
+		FindObjectOfType<NewsTicker>().AddNews(
+			"AI expected to revolutionize industries."
+		);
 	}
 
-	// DANGEROUS PROMISE
+	// =========================
+	// BIG PROMISE
+	// =========================
 	public void MakeBigPromise()
 	{
-		int hypeCost = 20;
-		int moneyGain = 2000;
+		int baseMoney = 2000;
 
-		if (GameManager.Instance.SpendHype(hypeCost))
-		{
-			GameManager.Instance.AddMoney(moneyGain);
+		int hype = GameManager.Instance.hype;
+		int bonus = Mathf.RoundToInt(hype * 8f);
 
-			FindObjectOfType<NewsTicker>().AddNews("Corporations plan mass workforce replacement with AI.");
-		}
+		int moneyGain = baseMoney + bonus;
+
+		GameManager.Instance.AddMoney(moneyGain);
+
+		FindObjectOfType<NewsTicker>().AddNews(
+			"Corporations plan mass workforce replacement with AI."
+		);
 	}
 }

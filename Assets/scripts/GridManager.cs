@@ -4,23 +4,13 @@ public class GridManager : MonoBehaviour
 {
     public static GridManager Instance;
 
-    [Header("Grid Settings")]
-    public int width = 20;
-    public int height = 12;
-    public float cellSize = 1f;
-
     [Header("Prefabs")]
     public GameObject dataCenterPrefab;
     public GameObject powerPlantPrefab;
-    
-    public int dataCenterCount = 0;
-    
-    private bool[,] occupied;
 
     void Awake()
     {
         Instance = this;
-        occupied = new bool[width, height];
     }
 
     void Update()
@@ -29,100 +19,81 @@ public class GridManager : MonoBehaviour
 
         if (Input.GetMouseButtonDown(0))
         {
-            Vector2 worldPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            Vector2Int gridPos = WorldToGrid(worldPos);
-
-            TryPlace(gridPos);
+            HandleClick();
         }
     }
 
-    // =========================
-    //  GRID CONVERSION
-    // =========================
-
-    Vector2Int WorldToGrid(Vector2 worldPos)
+    void HandleClick()
     {
-        int x = Mathf.FloorToInt(worldPos.x / cellSize);
-        int y = Mathf.FloorToInt(worldPos.y / cellSize);
-        return new Vector2Int(x, y);
+        Vector2 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+
+        RaycastHit2D hit = Physics2D.Raycast(mousePos, Vector2.zero);
+
+        if (hit.collider == null) return;
+
+        GridTile tile = hit.collider.GetComponent<GridTile>();
+
+        if (tile == null) return;
+
+        if (tile.occupied) return;
+
+        TryPlace(tile);
     }
 
-    Vector2 GridToWorld(Vector2Int gridPos)
+    void TryPlace(GridTile tile)
     {
-        return new Vector2(gridPos.x * cellSize, gridPos.y * cellSize);
-    }
-
-    bool InBounds(Vector2Int pos)
-    {
-        return pos.x >= 0 && pos.x < width && pos.y >= 0 && pos.y < height;
-    }
-
-    // =========================
-    //  PLACEMENT LOGIC
-    // =========================
-
-    void TryPlace(Vector2Int pos)
-    {
-        if (!InBounds(pos) || occupied[pos.x, pos.y])
-            return;
+        Vector3 pos = tile.transform.position;
 
         switch (GameManager.Instance.currentMode)
         {
             case BuildMode.DataCenter:
-                PlaceDataCenter(pos);
+                PlaceDataCenter(tile, pos);
                 break;
 
             case BuildMode.PowerPlant:
-                PlacePowerPlant(pos);
-                break;
-
-            case BuildMode.None:
-                Debug.Log("No build mode selected");
+                PlacePowerPlant(tile, pos);
                 break;
         }
     }
-    
-    void PlaceDataCenter(Vector2Int pos)
+
+    void PlaceDataCenter(GridTile tile, Vector3 pos)
     {
-	    int cost = 200;
-
-	    if (GameManager.Instance.SpendMoney(cost))
-	    {
-		    occupied[pos.x, pos.y] = true;
-
-		    Instantiate(dataCenterPrefab, GridToWorld(pos), Quaternion.identity);
-
-		    PowerManager.Instance.AddDemand(10);
-		    MilestoneManager.Instance.AddProgress(1);
-
-		    dataCenterCount++; // 👈 TRACK COUNT
-	    }
-    }
-    
-    void PlacePowerPlant(Vector2Int pos)
-    {
-        int cost = 150;
-
-        if (GameManager.Instance.SpendMoney(cost))
+        if (GameManager.Instance.SpendMoney(200))
         {
-            occupied[pos.x, pos.y] = true;
+            Instantiate(dataCenterPrefab, pos, Quaternion.identity);
 
-            Instantiate(powerPlantPrefab, GridToWorld(pos), Quaternion.identity);
+            tile.occupied = true;
+            dataCenterCount++;
+
+            PowerManager.Instance.AddDemand(10);
+            MilestoneManager.Instance.AddProgress(1);
+        }
+    }
+
+    void PlacePowerPlant(GridTile tile, Vector3 pos)
+    {
+        if (GameManager.Instance.SpendMoney(150))
+        {
+            Instantiate(powerPlantPrefab, pos, Quaternion.identity);
+
+            tile.occupied = true;
 
             PowerManager.Instance.AddPower(20);
         }
     }
 
-    // =========================
-    //  GAME STATE
-    // =========================
+    public int dataCenterCount = 0;
 
     public bool IsFull()
     {
-        foreach (bool tile in occupied)
+        GridTile[] tiles = FindObjectsOfType<GridTile>();
+
+        foreach (GridTile tile in tiles)
         {
-            if (!tile) return false;
+            if (!tile.occupied)
+                return false;
         }
+
         return true;
     }
 }
