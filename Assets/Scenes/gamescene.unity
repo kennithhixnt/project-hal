@@ -16630,9 +16630,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a67ce063912bd44895972e3a38d2b13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  earlyTrack: {fileID: 0}
-  midTrack: {fileID: 0}
-  lateTrack: {fileID: 0}
+  earlyTrack: {fileID: 8300000, guid: b092a64e2e74aea47b39a09ad76afa8e, type: 3}
+  midTrack: {fileID: 8300000, guid: 79bc078a834937a4e8be52502ca2e24d, type: 3}
+  lateTrack: {fileID: 8300000, guid: 272bd7573df31de4f80b1a04937fdf0e, type: 3}
 --- !u!82 &167468121
 AudioSource:
   m_ObjectHideFlags: 0
@@ -47164,7 +47164,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 315.73657, y: 274.92877}
+  m_AnchoredPosition: {x: 573, y: 331}
   m_SizeDelta: {x: 127.8927, y: 32.9101}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &519683269
@@ -49959,7 +49959,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 427.3, y: 280.0182}
+  m_AnchoredPosition: {x: 687, y: 339}
   m_SizeDelta: {x: 86.7213, y: 25.7636}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &546414383
@@ -88465,7 +88465,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -428.73932, y: 280.0182}
+  m_AnchoredPosition: {x: -687.8, y: 341.8}
   m_SizeDelta: {x: 86.7213, y: 25.7636}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &991959393
@@ -120187,9 +120187,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1377076601}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.0179, y: 0.0178, z: 0}
-  m_LocalScale: {x: 0.8384994, y: 0.93561804, z: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.01789999, y: 0.017800093, z: 1}
+  m_LocalScale: {x: 0.8384995, y: 0.93561804, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -180337,7 +180337,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -318.73657, y: 275.80145}
+  m_AnchoredPosition: {x: -577.8, y: 339.5}
   m_SizeDelta: {x: 127.8927, y: 32.9101}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2087512266
@@ -186517,7 +186517,7 @@ SceneRoots:
   - {fileID: 1945015978}
   - {fileID: 1177897856}
   - {fileID: 1833812601}
-  - {fileID: 1377076603}
   - {fileID: 123985808}
   - {fileID: 167468122}
+  - {fileID: 1377076603}
   - {fileID: 53773695}
