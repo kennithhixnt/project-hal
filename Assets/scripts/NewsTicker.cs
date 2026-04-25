@@ -1,32 +1,57 @@
 using UnityEngine;
 using TMPro;
+using System.Collections;
+using System.Collections.Generic;
 
 public class NewsTicker : MonoBehaviour
 {
-	public TextMeshProUGUI tickerText;
-	public float scrollSpeed = 100f;
+	public TextMeshProUGUI newsText;
+	public float speed = 200f;
 
-	private string currentMessage = "";
+	private Queue<string> queue = new Queue<string>();
+	private bool running = false;
+	private RectTransform rt;
 
-	void Update()
+	void Start()
 	{
-		tickerText.rectTransform.anchoredPosition += Vector2.left * scrollSpeed * Time.deltaTime;
+		AddNews("TEST MESSAGE MOVING ACROSS SCREEN");
+	}
+	void Awake()
+	{
+		rt = newsText.GetComponent<RectTransform>();
+	}
 
-		if (tickerText.rectTransform.anchoredPosition.x < -2000)
+	public void AddNews(string msg)
+	{
+		queue.Enqueue(msg);
+
+		if (!running)
+			StartCoroutine(RunTicker());
+	}
+
+	IEnumerator RunTicker()
+	{
+		running = true;
+
+		while (queue.Count > 0)
 		{
-			ResetPosition();
+			string msg = queue.Dequeue();
+			newsText.text = msg;
+
+			
+			rt.anchoredPosition = new Vector2(Screen.width, rt.anchoredPosition.y);
+
+			float textWidth = newsText.preferredWidth;
+
+			while (rt.anchoredPosition.x > -textWidth - 50f)
+			{
+				rt.anchoredPosition -= new Vector2(speed * Time.deltaTime, 0);
+				yield return null;
+			}
+
+			yield return new WaitForSeconds(0.2f);
 		}
-	}
 
-	public void AddNews(string message)
-	{
-		currentMessage = message;
-		tickerText.text = message;
-		ResetPosition();
-	}
-
-	void ResetPosition()
-	{
-		tickerText.rectTransform.anchoredPosition = new Vector2(1000, tickerText.rectTransform.anchoredPosition.y);
+		running = false;
 	}
 }
