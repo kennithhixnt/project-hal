@@ -11,11 +11,7 @@ public class NewsTicker : MonoBehaviour
 	private Queue<string> queue = new Queue<string>();
 	private bool running = false;
 	private RectTransform rt;
-
-	void Start()
-	{
-		AddNews("TEST MESSAGE MOVING ACROSS SCREEN");
-	}
+	
 	void Awake()
 	{
 		rt = newsText.GetComponent<RectTransform>();
